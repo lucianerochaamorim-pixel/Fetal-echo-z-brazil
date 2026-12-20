@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fetal Echo Z Brazil — calculadora (v0.3.9)</title>
+<title>Fetal Echo Z Brazil — calculadora (v0.3.10)</title>
 <style>
 :root{
   --paper:#FFFFFF; --wash:#F7F0F1; --blush:#EFE1E4; --ink:#2A1F22; --muted:#6F6266; --rule:#E5D9DC;
@@ -54,17 +54,6 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .facts{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
 .facts li{margin:2px 0}
 .sumref strong{display:block;font-weight:600;font-variant-numeric:tabular-nums;white-space:normal}.sumref small{display:block;color:var(--muted);line-height:1.35;margin-top:2px;font-size:11px}
-.ductref{margin:12px 0 8px;padding:12px;border:1px solid var(--rule);border-radius:12px}
-.ductref h3{font-size:14px;margin:0 0 8px;color:var(--wine)}
-.ductvalues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ductvalues div{border-radius:8px;background:var(--wash);padding:8px}
-.ductvalues small{display:block;color:var(--muted);font-size:11px;line-height:1.4}
-.ductvalues strong{display:block;font-size:22px;color:var(--wine);font-variant-numeric:tabular-nums}
-.ductref p{font-size:13px;line-height:1.45;margin:8px 0 0;color:var(--muted)}
-.ductref table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
-.ductref th,.ductref td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:left}
-.ductref th:last-child,.ductref td:last-child{text-align:right}
-.ductalert{color:var(--out);background:var(--out-bg);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;margin-top:8px}
 .msg{font-size:14px;color:var(--out)}
 .gauge{position:relative;height:34px;margin:12px 4px 2px}
 .gauge .track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:var(--blush)}
@@ -118,7 +107,7 @@ footer p{margin:6px 0}
 <header class="top">
   <h1 class="brand">Fetal Echo Z Brazil</h1>
   <p class="sub">Escores Z e valores de referência em ecocardiografia fetal</p>
-  <span class="dev">Versão 0.3.9 beta</span>
+  <span class="dev">Versão 0.3.10 beta</span>
 </header>
 </div>
 <div class="bar"><div class="wrap">
@@ -151,7 +140,7 @@ footer p{margin:6px 0}
 <script>
 // Fetal Echo Z Brazil — motor de cálculo v0.1.0 (determinístico, sem dependências)
 // Coeficientes: lista oficial "z-score equations based on GA" (decisão D-01, 12/12/2026), Rocha 2021, Amorim 2025, da Rocha Amorim 2026.
-var CF_VERSION = "0.3.9";
+var CF_VERSION = "0.3.10";
 var CF_MODELS_VERSION = "2026-12-20-summary-reference-ranges-review";
 var CF_REFS = {
   VIE24: { short: "Vieira et al., 2024", doi: "10.1002/jum.16609", ga: [18, 34 + 6/7], pop: "Brasil (Sobral, CE), n≈330 por estrutura",
@@ -447,12 +436,12 @@ function gauge(m,r){
   return '<div class="gauge" aria-hidden="true"><div class="track"></div>'+band+t+'<div class="mk'+(off?' off':'')+'" style="left:'+pos(r.z)+'%"></div></div>';
 }
 function valOf(m){ if(m.derived){var v=coVals()[m.derived];return v===null?{ok:false,empty:true}:{ok:true,v:v};} return cfParse(state.vals[m.id]); }
-function avReference(){
-  return '<div class="ductref"><h3>Referência do intervalo AV mecânico · 16 a 33+6 semanas</h3><div class="ductvalues"><div><small>Referência inferior · Z −2</small><strong>94,1 <small style="display:inline">ms</small></strong></div><div><small>Média · Z 0</small><strong>111,3 <small style="display:inline">ms</small></strong></div><div><small>Limite superior · Z +2</small><strong>128,5 <small style="display:inline">ms</small></strong></div></div><p>Z −2 é referência matemática, não ponto de corte clínico inferior publicado.</p></div>';
-}
 // Use explicit bounds rather than the central value in clinical summaries.
 function summaryRef(m,r,ga){
-  if(r.status!=="ok")return {value:"—",label:"",text:"Referência indisponível"};
+  if(r.status!=="ok"){
+    var l=r.status==="range"?"Fora da faixa do modelo ("+gaTxt(CF_REFS[m.ref].ga)+")":r.status==="pending"?"Referência pendente":"Informe a idade gestacional";
+    return {value:"—",label:l,text:l};
+  }
   var u=m.unit?" "+m.unit:"";
   var range=function(lo,hi){return fmt(lo,m.dp)+"–"+fmt(hi,m.dp)+u;};
   if(m.method==="av"){
@@ -530,7 +519,7 @@ function renderList(){
   if(!ms.length){$("#list").innerHTML='<p class="empty">Nenhuma medida encontrada com esse termo.</p>';return;}
   ms.forEach(function(m){
     if(m.cat!==last){html+='<h2 class="cat">'+m.cat+'</h2>';last=m.cat; if(m.cat==="Função cardíaca") html+=coBlock();}
-    html+='<section class="p" data-id="'+m.id+'"><div class="row"><div class="nm"><b>'+m.name+'</b><small>'+CF_REFS[m.ref].short+'</small></div>'+(m.derived?'<div class="in"><output class="computed" data-out="'+m.id+'"></output><span>'+m.unit+'</span></div>':'<div class="in"><input inputmode="decimal" autocomplete="off" aria-label="'+m.name+(m.unit?" em "+m.unit:"")+'" value="'+safeAttr(state.vals[m.id])+'"><span>'+m.unit+'</span></div>')+'</div>'+(m.ref==="AVI25"?avReference():"")+'<div class="res"></div>'+ (m.method==="pending"?'<p class="msg">Escore Z e gráfico bloqueados: divergência no coeficiente publicado. Registre a velocidade apenas para a relação S/D.</p>':'<details><summary>Gráfico de referência (modelo Z)</summary><div class="modelgraph"></div></details>')+(m.ref==="AVI25"?'<details><summary>Percentis por idade gestacional — Tabela 2</summary><div class="empgraph"></div></details>':"")+info(m)+'</section>';
+    html+='<section class="p" data-id="'+m.id+'"><div class="row"><div class="nm"><b>'+m.name+'</b><small>'+CF_REFS[m.ref].short+'</small></div>'+(m.derived?'<div class="in"><output class="computed" data-out="'+m.id+'"></output><span>'+m.unit+'</span></div>':'<div class="in"><input inputmode="decimal" autocomplete="off" aria-label="'+m.name+(m.unit?" em "+m.unit:"")+'" value="'+safeAttr(state.vals[m.id])+'"><span>'+m.unit+'</span></div>')+'</div>'+'<div class="res"></div>'+ (m.method==="pending"?'<p class="msg">Escore Z e gráfico bloqueados: divergência no coeficiente publicado. Registre a velocidade apenas para a relação S/D.</p>':'<details><summary>Gráfico de referência (modelo Z)</summary><div class="modelgraph"></div></details>')+(m.ref==="AVI25"?'<details><summary>Percentis por idade gestacional — Tabela 2</summary><div class="empgraph"></div></details>':"")+info(m)+'</section>';
   });
   if(state.tab==="F") html+='<div id="ratios"></div>';
   $("#list").innerHTML=html;
@@ -550,7 +539,10 @@ function summaryText(){
   var lines=["Fetal Echo Z Brazil v"+CF_VERSION+" (modelos "+CF_MODELS_VERSION+") — resumo de cálculos, não é laudo","Data: "+new Date().toLocaleDateString("pt-BR"),"Idade gestacional: "+g,""];
   coLines().forEach(function(l){lines.push(l);});
   ratioLines().forEach(function(l){lines.push(l);});
-  filled().forEach(function(m){var r=result(m); if(r.txt) lines.push(r.txt);});
+  filled().forEach(function(m){
+    var p=valOf(m),r=state.ga===null?{status:"noga"}:cfCompute(m,state.ga,p.v),u=m.unit?" "+m.unit:"",sr=summaryRef(m,r,state.ga),ref=CF_REFS[m.ref];
+    lines.push(m.name+": "+fin(p,m)+u+" | referência: "+sr.text+" | "+ref.short+", doi:"+ref.doi);
+  });
   lines.push("","Ferramenta de apoio; não substitui o julgamento clínico.","Contato: fetalechozbrazil@gmail.com");
   return lines.join("\n");
 }
@@ -559,11 +551,10 @@ function renderSum(){
   var f=filled(), el=$("#sumv");
   if(!f.length&&!coLines().length){el.innerHTML='<p class="empty">Nenhuma medida calculada ainda. Digite valores nas abas Estrutural ou Funcional.</p>';return;}
   var rows=f.map(function(m){var p=valOf(m);var r=state.ga===null?{status:"noga"}:cfCompute(m,state.ga,p.v);var u=m.unit?" "+m.unit:"";
-    var z=r.status==="ok"?fz(r.z):(r.status==="range"?"fora da faixa":r.status==="pending"?"pendente":"sem IG");
     var sr=summaryRef(m,r,state.ga);
-    return '<tr><td>'+m.name+'<br><small>'+CF_REFS[m.ref].short+'</small></td><td>'+fin(p,m)+u+'</td><td>'+z+'</td><td class="sumref"><strong>'+sr.value+'</strong>'+(sr.label?'<small>'+sr.label+'</small>':'')+(sr.note?'<small>'+sr.note+'</small>':'')+'</td></tr>';}).join("");
+    return '<tr><td>'+m.name+'<br><small>'+CF_REFS[m.ref].short+'</small></td><td>'+fin(p,m)+u+'</td><td class="sumref"><strong>'+sr.value+'</strong>'+(sr.label?'<small>'+sr.label+'</small>':'')+(sr.note?'<small>'+sr.note+'</small>':'')+'</td></tr>';}).join("");
   var cl=coLines().concat(ratioLines()); var cohtml=cl.length?'<p>'+cl.join('<br>')+'</p>':'';
-  el.innerHTML=cohtml+'<p>Idade gestacional: '+(state.ga===null?"não informada":$("#garead").textContent)+'</p><table><thead><tr><th>Medida</th><th>Valor</th><th>Z</th><th>Valores de referência</th></tr></thead><tbody>'+rows+'</tbody></table><div class="actions"><button class="primary" id="cp">Copiar resumo</button><button id="pr">Imprimir ou salvar PDF</button><button class="danger" id="nx">Novo exame</button></div><p class="empty">Faixas estatísticas de referência não são necessariamente limites diagnósticos. Resumo de cálculos, sem identificação da paciente. Não é laudo médico.</p>';
+  el.innerHTML=cohtml+'<p>Idade gestacional: '+(state.ga===null?"não informada":$("#garead").textContent)+'</p><table><thead><tr><th>Medida</th><th>Valor</th><th>Valores de referência</th></tr></thead><tbody>'+rows+'</tbody></table><div class="actions"><button class="primary" id="cp">Copiar resumo</button><button id="pr">Imprimir ou salvar PDF</button><button class="danger" id="nx">Novo exame</button></div><p class="empty">Faixas estatísticas de referência não são necessariamente limites diagnósticos. Resumo de cálculos, sem identificação da paciente. Não é laudo médico.</p>';
   $("#cp").onclick=copy; $("#pr").onclick=function(){window.print();};
   $("#nx").onclick=function(){ if(!armed){armed=true;this.textContent="Toque de novo para apagar tudo";var b=this;setTimeout(function(){armed=false;if(b.isConnected)b.textContent="Novo exame";},4000);return;}
     armed=false;state.vals={};state.co={};$("#gw").value="";gd.value="0";readGA();countR();renderSum();toast("Exame apagado");};
