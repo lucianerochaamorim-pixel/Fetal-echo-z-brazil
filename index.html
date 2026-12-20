@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fetal Echo Z Brazil — calculadora (v0.3.11)</title>
+<title>Fetal Echo Z Brazil — calculadora (v0.3.12)</title>
 <style>
 :root{
   --paper:#FFFFFF; --wash:#F7F0F1; --blush:#EFE1E4; --ink:#2A1F22; --muted:#6F6266; --rule:#E5D9DC;
@@ -98,7 +98,15 @@ footer p{margin:6px 0}
 @media print{.bar,.search,.actions,#list,details,.toast{display:none!important}#sumv{display:block!important}body{background:#fff;color:#000}}
 </style>
 <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  // Vercel Web Analytics — somente pageviews, sem eventos personalizados ou valores de medidas.
+  // Evita carregar o script na cópia local e no GitHub Pages.
+  if (["fetalechozbrazil.com.br","www.fetalechozbrazil.com.br","fetal-echo-z-brazil.vercel.app"].indexOf(window.location.hostname) !== -1) {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    var analyticsScript = document.createElement("script");
+    analyticsScript.src = "/_vercel/insights/script.js";
+    analyticsScript.defer = true;
+    document.head.appendChild(analyticsScript);
+  }
 </script>
 
 </head>
@@ -107,7 +115,7 @@ footer p{margin:6px 0}
 <header class="top">
   <h1 class="brand">Fetal Echo Z Brazil</h1>
   <p class="sub">Escores Z e valores de referência em ecocardiografia fetal</p>
-  <span class="dev">Versão 0.3.11 beta</span>
+  <span class="dev">Versão 0.3.12 beta</span>
 </header>
 </div>
 <div class="bar"><div class="wrap">
@@ -133,6 +141,7 @@ footer p{margin:6px 0}
     <p><b>Sobre.</b> Coordenação científica: Dra. Luciane Rocha. Demais autores, colaboradores e instituições serão informados posteriormente.</p>
     <p>Ferramenta de apoio à avaliação ecocardiográfica fetal. Não fornece diagnóstico e não substitui o julgamento clínico. Um resultado fora do intervalo de referência não equivale a cardiopatia.</p>
     <p><b>Contato e comunicação de erros:</b> <a href="mailto:fetalechozbrazil@gmail.com">fetalechozbrazil@gmail.com</a></p>
+    <p>Estatísticas de acesso anônimas (Vercel Web Analytics).</p>
     <p id="ver"></p>
   </footer>
 </main>
@@ -140,7 +149,7 @@ footer p{margin:6px 0}
 <script>
 // Fetal Echo Z Brazil — motor de cálculo v0.1.0 (determinístico, sem dependências)
 // Coeficientes: lista oficial "z-score equations based on GA" (decisão D-01, 12/12/2026), Rocha 2021, Amorim 2025, da Rocha Amorim 2026.
-var CF_VERSION = "0.3.11";
+var CF_VERSION = "0.3.12";
 var CF_MODELS_VERSION = "2026-12-20-summary-reference-ranges-review";
 var CF_REFS = {
   VIE24: { short: "Vieira et al., 2024", doi: "10.1002/jum.16609", ga: [18, 34 + 6/7], pop: "Brasil (Sobral, CE), n≈330 por estrutura",
