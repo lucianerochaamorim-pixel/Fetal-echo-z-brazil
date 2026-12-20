@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fetal Echo Z Brazil — calculadora (v0.3.8 — revisão)</title>
+<title>Fetal Echo Z Brazil — calculadora (v0.3.9)</title>
 <style>
 :root{
   --paper:#FFFFFF; --wash:#F7F0F1; --blush:#EFE1E4; --ink:#2A1F22; --muted:#6F6266; --rule:#E5D9DC;
@@ -118,7 +118,7 @@ footer p{margin:6px 0}
 <header class="top">
   <h1 class="brand">Fetal Echo Z Brazil</h1>
   <p class="sub">Escores Z e valores de referência em ecocardiografia fetal</p>
-  <span class="dev">Versão 0.3.8 — revisão científica dos gráficos e fluxos (não publicada)</span>
+  <span class="dev">Versão 0.3.9 beta</span>
 </header>
 </div>
 <div class="bar"><div class="wrap">
@@ -143,7 +143,6 @@ footer p{margin:6px 0}
   <footer>
     <p><b>Sobre.</b> Coordenação científica: Dra. Luciane Rocha. Demais autores, colaboradores e instituições serão informados posteriormente.</p>
     <p>Ferramenta de apoio à avaliação ecocardiográfica fetal. Não fornece diagnóstico e não substitui o julgamento clínico. Um resultado fora do intervalo de referência não equivale a cardiopatia.</p>
-    <p>Versão de revisão: equações e unidades confrontadas com os PDFs originais; divergências documentadas. Ainda requer revisão dos autores, testes em navegador e validação clínica antes da publicação. Uso clínico depende de avaliação regulatória (ANVISA) e de adequação à LGPD. As medidas digitadas não saem do aparelho: os cálculos ocorrem localmente e somem ao fechar a página. Esta cópia de revisão é executada localmente e não registra estatísticas de acesso.</p>
     <p><b>Contato e comunicação de erros:</b> <a href="mailto:fetalechozbrazil@gmail.com">fetalechozbrazil@gmail.com</a></p>
     <p id="ver"></p>
   </footer>
@@ -152,7 +151,7 @@ footer p{margin:6px 0}
 <script>
 // Fetal Echo Z Brazil — motor de cálculo v0.1.0 (determinístico, sem dependências)
 // Coeficientes: lista oficial "z-score equations based on GA" (decisão D-01, 12/12/2026), Rocha 2021, Amorim 2025, da Rocha Amorim 2026.
-var CF_VERSION = "0.3.8-review";
+var CF_VERSION = "0.3.9";
 var CF_MODELS_VERSION = "2026-12-20-summary-reference-ranges-review";
 var CF_REFS = {
   VIE24: { short: "Vieira et al., 2024", doi: "10.1002/jum.16609", ga: [18, 34 + 6/7], pop: "Brasil (Sobral, CE), n≈330 por estrutura",
@@ -237,7 +236,7 @@ var CF_MODELS = [
  {id:"DUC26-PI",mod:"F",cat:"Doppler do ducto arterioso",name:"Índice de pulsatilidade do ducto arterioso",unit:"",dp:2,ref:"DUC26",method:"z2",lowerInclusive:true,
   mean:function(){return 2.4;}, sd:function(){return 0.26;},
   tech:"Plano longitudinal com Doppler colorido para confirmar trajeto e direção do fluxo; amostra no ducto proximal, ângulo < 15°; média de três ciclos com traçado manual.",
-  note:"Média e DP constantes. Z −2 corresponde a IP 1,88 (aproximadamente 1,9); Z +2 a 2,92. Percentis 5 por faixa são exibidos como dados tabulados da Tabela 2, sem ajustes ou interpolação; a divergência com a Figura 2 permanece documentada."},
+  note:"Média e DP constantes. Z −2 corresponde a IP 1,88; Z +2 a 2,92."},
  {id:"PED19-LCO",derived:"LCO",mod:"F",cat:"Função cardíaca",name:"Débito cardíaco do VE",unit:"mL/min",dp:0,ref:"PED19",method:"sqrt",
   mean:function(g){return -3.687+0.667*g;}, sd:function(){return 2.881;},
   tech:"Calculado com o diâmetro da valva aórtica (2D), a VTI aórtica (Doppler pulsado, ângulo < 30° sem correção) e a frequência cardíaca fetal. O app calcula o débito a partir do anel valvar, da VTI e da FCF registrados acima.",
@@ -278,10 +277,11 @@ var CF_MODELS = [
   mean:function(){return 6.478;}, sd:function(){return 0.931;},
   tech:"Doppler pulsado: pico de velocidade da onda indicada no fluxo da estrutura selecionada; ângulo de insonação < 30°, sem correção angular. ",
   note:"Equação constante da Tabela 3 (Rocha et al., 2019), confrontada com a Tabela 5; modelo sem dependência da idade gestacional. Unidade cm/s confirmada na Figura 2 do PDF original. Curvas Z do modelo constante, não percentis empíricos da Figura 2."},
+ // IVCD: Tabela 3 (5,51) diverge da Tabela 5 (5,051; DP 1,041). Tabela 5 adotada por autorização da autora em 20/12/2026; não é errata publicada.
  {id:"PED19-IVCD",mod:"F",cat:"Doppler da veia cava inferior",name:"Veia cava inferior — pico da onda D",unit:"cm/s",dp:1,ref:"PED19",method:"sqrt",n:565,
   mean:function(){return 5.051;}, sd:function(){return 1.041;},
   tech:"Doppler pulsado da veia cava inferior; pico da onda D.",
-  note:"Z = (√velocidade − 5,051)/1,041. Divergência editorial no artigo de Rocha et al. (2019): a Tabela 3 apresenta 5,51, enquanto a Tabela 5 apresenta média transformada 5,051 e DP 1,041. Adotada a Tabela 5 por autorização expressa da autora em 20/12/2026, para esta versão de revisão; não se trata de errata publicada. Modelo constante entre 24 e 34+6 semanas; velocidade em cm/s."},
+  note:"Z = (√velocidade − 5,051)/1,041. Coeficientes da Tabela 5 de Rocha et al. (2019). Modelo constante entre 24 e 34+6 semanas; velocidade em cm/s."},
  {id:"AVI25-AV",mod:"F",cat:"Intervalos cardíacos",name:"Intervalo atrioventricular mecânico",unit:"ms",dp:1,ref:"AVI25",method:"av",
   mean:function(){return 111.3;}, sd:function(){return 8.6;},
   tech:"Doppler pulsado com via de entrada e saída do VE no mesmo traçado; do início da onda A mitral ao início do fluxo sistólico aórtico.",
@@ -400,7 +400,6 @@ function refGraph(m,ga,value){
   var ref=CF_REFS[m.ref],from=ref.ga[0],to=ref.ga[1],zs=[-2,0,2],pts=[];
   for(var i=0;i<=84;i++){var g=from+(to-from)*i/84;pts.push([g].concat(zs.map(function(z){return cfExpectedAtZ(m,g,z)})));}
   var text='Linhas Z −2, 0 e +2 calculadas por inversão da equação de referência; não constituem percentis empíricos nem, por si, diagnóstico.';
-  if(m.ref==="PED19")text+=' Não reproduzem as curvas empíricas P10/P50/P90 da Figura 2 de Rocha 2019.';
   if(m.ref==="VIE24")text+=' Coeficientes da lista oficial previamente fornecida pelos autores; ver observações do modelo.';
   if(!m.derived&&(m.ref==="PED19"||m.ref==="AVI25"||m.ref==="DUC26"))text+=' Modelo constante na faixa estudada.';
   if(m.method==="av")text+=' O estudo define o limite superior clínico Z +2 (128,5 ms); Z −2 (94,1 ms) é uma referência matemática, não um ponto de corte clínico inferior.';
@@ -448,9 +447,6 @@ function gauge(m,r){
   return '<div class="gauge" aria-hidden="true"><div class="track"></div>'+band+t+'<div class="mk'+(off?' off':'')+'" style="left:'+pos(r.z)+'%"></div></div>';
 }
 function valOf(m){ if(m.derived){var v=coVals()[m.derived];return v===null?{ok:false,empty:true}:{ok:true,v:v};} return cfParse(state.vals[m.id]); }
-function ductalReference(){
-  return '<div class="ductref"><h3>Referência do IP ductal · 24 a 33+6 semanas</h3><div class="ductvalues"><div><small>Limite inferior · Z −2</small><strong>1,88</strong></div><div><small>Média · Z 0</small><strong>2,40</strong></div><div><small>Limite superior · Z +2</small><strong>2,92</strong></div></div><details><summary>Limite inferior P5 por faixa gestacional (Tabela 2)</summary><table><thead><tr><th>Idade gestacional</th><th>P5 publicado</th></tr></thead><tbody><tr><td>24–27 semanas</td><td>2,00</td></tr><tr><td>28–31 semanas</td><td>2,10</td></tr><tr><td>32–33+6 semanas*</td><td>2,20</td></tr></tbody></table><p>* O grupo original é rotulado 32–34 semanas, restrito aqui à faixa estudada. P5 é referência tabulada, distinta de Z −2; sem interpolação ou classificação por percentil, dada a divergência entre Tabela 2 e Figura 2.</p></details></div>';
-}
 function avReference(){
   return '<div class="ductref"><h3>Referência do intervalo AV mecânico · 16 a 33+6 semanas</h3><div class="ductvalues"><div><small>Referência inferior · Z −2</small><strong>94,1 <small style="display:inline">ms</small></strong></div><div><small>Média · Z 0</small><strong>111,3 <small style="display:inline">ms</small></strong></div><div><small>Limite superior · Z +2</small><strong>128,5 <small style="display:inline">ms</small></strong></div></div><p>Z −2 é referência matemática, não ponto de corte clínico inferior publicado.</p></div>';
 }
@@ -534,9 +530,9 @@ function renderList(){
   if(!ms.length){$("#list").innerHTML='<p class="empty">Nenhuma medida encontrada com esse termo.</p>';return;}
   ms.forEach(function(m){
     if(m.cat!==last){html+='<h2 class="cat">'+m.cat+'</h2>';last=m.cat; if(m.cat==="Função cardíaca") html+=coBlock();}
-    html+='<section class="p" data-id="'+m.id+'"><div class="row"><div class="nm"><b>'+m.name+'</b><small>'+CF_REFS[m.ref].short+'</small></div>'+(m.derived?'<div class="in"><output class="computed" data-out="'+m.id+'"></output><span>'+m.unit+'</span></div>':'<div class="in"><input inputmode="decimal" autocomplete="off" aria-label="'+m.name+(m.unit?" em "+m.unit:"")+'" value="'+safeAttr(state.vals[m.id])+'"><span>'+m.unit+'</span></div>')+'</div>'+(m.ref==="DUC26"?ductalReference():m.ref==="AVI25"?avReference():"")+'<div class="res"></div>'+ (m.method==="pending"?'<p class="msg">Escore Z e gráfico bloqueados: divergência no coeficiente publicado. Registre a velocidade apenas para a relação S/D.</p>':'<details><summary>Gráfico de referência (modelo Z)</summary><div class="modelgraph"></div></details>')+(m.ref==="AVI25"?'<details><summary>Percentis por idade gestacional — Tabela 2</summary><div class="empgraph"></div></details>':"")+info(m)+'</section>';
+    html+='<section class="p" data-id="'+m.id+'"><div class="row"><div class="nm"><b>'+m.name+'</b><small>'+CF_REFS[m.ref].short+'</small></div>'+(m.derived?'<div class="in"><output class="computed" data-out="'+m.id+'"></output><span>'+m.unit+'</span></div>':'<div class="in"><input inputmode="decimal" autocomplete="off" aria-label="'+m.name+(m.unit?" em "+m.unit:"")+'" value="'+safeAttr(state.vals[m.id])+'"><span>'+m.unit+'</span></div>')+'</div>'+(m.ref==="AVI25"?avReference():"")+'<div class="res"></div>'+ (m.method==="pending"?'<p class="msg">Escore Z e gráfico bloqueados: divergência no coeficiente publicado. Registre a velocidade apenas para a relação S/D.</p>':'<details><summary>Gráfico de referência (modelo Z)</summary><div class="modelgraph"></div></details>')+(m.ref==="AVI25"?'<details><summary>Percentis por idade gestacional — Tabela 2</summary><div class="empgraph"></div></details>':"")+info(m)+'</section>';
   });
-  if(state.tab==="F") html+='<div id="ratios"></div><p class="empty">Os gráficos do modelo Z não reproduzem os percentis empíricos da Figura 2 de Rocha 2019. Para a onda D da veia cava inferior, foi adotado 5,051 da Tabela 5 por autorização da autora (20/12/2026); ver observação na referência.</p>';
+  if(state.tab==="F") html+='<div id="ratios"></div>';
   $("#list").innerHTML=html;
   document.querySelectorAll("#list .p").forEach(function(s){updateOne(s.getAttribute("data-id"));});
   coRefresh();
